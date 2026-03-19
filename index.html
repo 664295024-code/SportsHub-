@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportsHub - ศูนย์รวมข่าวกีฬาและตารางแข่งขัน</title>
+    
+    <!-- Google Fonts: Prompt สำหรับภาษาไทยที่ดูทันสมัยและอ่านง่าย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        sport: {
+                            dark: '#0f172a',
+                            darker: '#020617',
+                            card: '#1e293b',
+                            primary: '#ff5a00',
+                            accent: '#38bdf8',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles for extra polish */
+        body {
+            background-color: #020617;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        
+        /* Ambient Background Glows */
+        .bg-glow-1 {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255,90,0,0.15) 0%, rgba(2,6,23,0) 70%);
+            top: -10%;
+            left: -10%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        .bg-glow-2 {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(56,189,248,0.1) 0%, rgba(2,6,23,0) 70%);
+            top: 40%;
+            right: -5%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Hero Background with deeper gradient */
+        .hero-bg {
+            background-image: linear-gradient(to bottom, rgba(2, 6, 23, 0.4), #020617), url('https://images.unsplash.com/photo-1461896836934-ffe607ba8211?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .glass-nav {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* New 3D Glass Card Design */
+        .glass-card {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.9) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255, 90, 0, 0.4);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.9), 0 0 20px -5px rgba(255, 90, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+        
+        .text-glow {
+            text-shadow: 0 0 30px rgba(255, 90, 0, 0.6);
+        }
+
+        /* Hide scrollbar for horizontal scroll areas */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom Scrollbar for entire page */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #020617; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b; 
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff5a00; 
+        }
+    </style>
+</head>
+<body class="antialiased relative">
+
+    <!-- Ambient Glowing Orbs -->
+    <div class="bg-glow-1 animate-pulse-slow"></div>
+    <div class="bg-glow-2"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="glass-nav fixed w-full z-50 top-0 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer">
+                    <i class="fa-solid fa-bolt text-sport-primary text-2xl mr-2"></i>
+                    <span class="text-2xl font-bold tracking-wider text-white">SPORTS<span class="text-sport-primary">HUB</span></span>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="text-white hover:text-sport-primary font-medium transition-colors">หน้าแรก</a>
+                    <a href="#scores" class="text-gray-300 hover:text-sport-primary font-medium transition-colors">ผลบอลสด</a>
+                    <a href="#categories" class="text-gray-300 hover:text-sport-primary font-medium transition-colors">ประเภทกีฬา</a>
+                    <a href="#news" class="text-gray-300 hover:text-sport-primary font-medium transition-colors">ข่าวล่าสุด</a>
+                    <button class="bg-gradient-to-r from-sport-primary to-orange-500 hover:from-orange-500 hover:to-orange-400 text-white px-6 py-2.5 rounded-full font-medium transition-all transform hover:scale-105 shadow-[0_0_20px_rgba(255,90,0,0.4)] border-t border-white/20">
+                        เข้าสู่ระบบ
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-300 hover:text-white focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden bg-sport-dark border-t border-gray-800 absolute w-full left-0 shadow-xl">
+            <div class="px-4 pt-2 pb-6 space-y-2">
+                <a href="#home" class="block px-3 py-3 rounded-md text-base font-medium text-white hover:bg-sport-card hover:text-sport-primary">หน้าแรก</a>
+                <a href="#scores" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:bg-sport-card hover:text-sport-primary">ผลบอลสด</a>
+                <a href="#categories" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:bg-sport-card hover:text-sport-primary">ประเภทกีฬา</a>
+                <a href="#news" class="block px-3 py-3 rounded-md text-base font-medium text-gray-300 hover:bg-sport-card hover:text-sport-primary">ข่าวล่าสุด</a>
+                <div class="pt-4">
+                    <button class="w-full bg-sport-primary text-white px-3 py-3 rounded-lg font-medium">เข้าสู่ระบบ / สมัครสมาชิก</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-bg min-h-screen flex items-center pt-20 relative z-10">
+        <div class="absolute inset-0 bg-gradient-to-r from-sport-darker/90 to-transparent z-0"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
+            <div class="max-w-3xl animate-float">
+                <span class="inline-block py-1.5 px-4 rounded-full bg-sport-card/80 backdrop-blur-md text-sport-primary border border-sport-primary/30 text-sm font-semibold mb-6 shadow-[0_0_15px_rgba(255,90,0,0.2)]">
+                    <i class="fa-solid fa-circle text-[10px] mr-2 text-red-500 animate-pulse"></i>LIVE NOW
+                </span>
+                <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold leading-tight mb-6 drop-shadow-2xl">
+                    ปลุกพลังความมันส์ <br />
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-sport-primary via-orange-400 to-yellow-300 text-glow">ทุกแมตช์กีฬา</span>
+                </h1>
+                <p class="text-lg md:text-xl text-gray-300 mb-10 max-w-2xl leading-relaxed drop-shadow-lg">
+                    อัปเดตผลการแข่งขันแบบเรียลไทม์ ข่าวสารวงการกีฬา วิเคราะห์เจาะลึกจากกูรู และไฮไลท์สุดมันส์ที่คุณไม่ควรพลาด
+                </p>
+                <div class="flex flex-col sm:flex-row gap-5">
+                    <button class="bg-gradient-to-r from-sport-primary to-orange-600 text-white px-8 py-4 rounded-full font-bold text-lg transition-all transform hover:scale-105 flex items-center justify-center shadow-[0_10px_30px_-5px_rgba(255,90,0,0.5)] border-t border-white/20">
+                        <i class="fa-regular fa-calendar-check mr-2"></i> ดูตารางแข่งขันวันนี้
+                    </button>
+                    <button class="glass-card hover:bg-white/10 text-white px-8 py-4 rounded-full font-bold text-lg transition-all flex items-center justify-center group">
+                        <i class="fa-solid fa-play mr-2 group-hover:text-sport-primary transition-colors"></i> ชมไฮไลท์ล่าสุด
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Scores Bar (Horizontal Scroll on Mobile) -->
+    <section id="scores" class="bg-sport-darker py-8 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold border-l-4 border-sport-primary pl-4 drop-shadow-md">ผลการแข่งขันล่าสุด</h2>
+                <a href="#" class="text-sm text-sport-primary hover:text-white transition-colors bg-sport-primary/10 px-4 py-2 rounded-full backdrop-blur-sm">ดูทั้งหมด <i class="fa-solid fa-arrow-right ml-1"></i></a>
+            </div>
+            
+            <div class="flex overflow-x-auto gap-6 pb-6 no-scrollbar px-2 pt-2">
+                <!-- Score Card 1 -->
+                <div class="flex-none w-80 glass-card p-5 rounded-2xl cursor-pointer group relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-sport-primary to-orange-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div class="flex justify-between items-center text-xs text-gray-400 mb-4 border-b border-gray-700/50 pb-2">
+                        <span class="text-sport-primary font-bold flex items-center">
+                            <span class="w-2 h-2 rounded-full bg-sport-primary animate-pulse mr-2"></span> นาที 75'
+                        </span>
+                        <span class="bg-sport-primary/20 text-sport-primary px-2 py-0.5 rounded text-[10px]">พรีเมียร์ลีก</span>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 bg-white rounded-full flex items-center justify-center text-xs font-bold text-red-600">A</div>
+                                <span class="font-medium text-white">อาร์เซนอล</span>
+                            </div>
+                            <span class="font-bold text-lg text-sport-primary">2</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 bg-blue-800 rounded-full flex items-center justify-center text-xs font-bold text-white">C</div>
+                                <span class="font-medium text-gray-300">เชลซี</span>
+                            </div>
+                            <span class="font-bold text-lg text-gray-300">1</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Score Card 2 -->
+                <div class="flex-none w-80 glass-card p-5 rounded-2xl cursor-pointer group relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-sky-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div class="flex justify-between text-xs text-gray-400 mb-4 border-b border-gray-700/50 pb-2">
+                        <span class="text-gray-500 font-bold">จบการแข่งขัน</span>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-basketball text-yellow-500"></i>
+                                <span class="font-medium text-gray-300">Lakers</span>
+                            </div>
+                            <span class="font-bold text-lg text-gray-300">108</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-basketball text-green-500"></i>
+                                <span class="font-medium text-white">Celtics</span>
+                            </div>
+                            <span class="font-bold text-lg text-sport-primary">114</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Score Card 3 -->
+                <div class="flex-none w-80 glass-card p-5 rounded-2xl cursor-pointer group relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-500 to-pink-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div class="flex justify-between items-center text-xs text-gray-400 mb-4 border-b border-gray-700/50 pb-2">
+                        <span class="text-red-500 font-bold flex items-center">
+                            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse mr-2"></span> Set 4
+                        </span>
+                        <span class="bg-red-500/20 text-red-500 px-2 py-0.5 rounded text-[10px]">วอลเลย์บอล</span>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <img src="https://flagcdn.com/w20/th.png" alt="TH" class="w-5 rounded-sm">
+                                <span class="font-medium text-white">ไทย</span>
+                            </div>
+                            <span class="font-bold text-lg text-sport-primary">2 (23)</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <img src="https://flagcdn.com/w20/jp.png" alt="JP" class="w-5 rounded-sm">
+                                <span class="font-medium text-gray-300">ญี่ปุ่น</span>
+                            </div>
+                            <span class="font-bold text-lg text-gray-300">1 (21)</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Score Card 4 -->
+                <div class="flex-none w-40 glass-card rounded-2xl flex flex-col items-center justify-center cursor-pointer group hover:bg-sport-primary/10">
+                     <div class="w-12 h-12 rounded-full bg-sport-darker border border-gray-700 flex items-center justify-center mb-2 group-hover:border-sport-primary transition-colors">
+                         <i class="fa-solid fa-arrow-right text-gray-400 group-hover:text-sport-primary"></i>
+                     </div>
+                     <span class="text-sm text-gray-400 font-medium group-hover:text-white">ดูทั้งหมด</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section id="categories" class="py-24 bg-sport-dark relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-[800px] h-[800px] bg-sport-primary/5 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 reveal">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4 drop-shadow-md">ประเภทกีฬา <span class="text-transparent bg-clip-text bg-gradient-to-r from-sport-primary to-orange-400">ยอดฮิต</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto text-lg">เลือกติดตามข่าวสารและสถิติจากประเภทกีฬาที่คุณชื่นชอบ</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+                <!-- Cat 1 -->
+                <a href="#" class="glass-card rounded-2xl p-6 flex flex-col items-center justify-center text-center group">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-gray-800 to-gray-900 shadow-inner group-hover:from-sport-primary group-hover:to-orange-600 flex items-center justify-center mb-5 transition-all duration-500 transform group-hover:scale-110 group-hover:rotate-3 group-hover:shadow-[0_0_20px_rgba(255,90,0,0.5)]">
+                        <i class="fa-regular fa-futbol text-4xl text-white drop-shadow-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-gray-200 group-hover:text-white">ฟุตบอล</h3>
+                </a>
+                
+                <!-- Cat 2 -->
+                <a href="#" class="glass-card rounded-2xl p-6 flex flex-col items-center justify-center text-center group">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-gray-800 to-gray-900 shadow-inner group-hover:from-blue-600 group-hover:to-blue-800 flex items-center justify-center mb-5 transition-all duration-500 transform group-hover:scale-110 group-hover:rotate-3 group-hover:shadow-[0_0_20px_rgba(37,99,235,0.5)]">
+                        <i class="fa-solid fa-basketball text-4xl text-white drop-shadow-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-gray-200 group-hover:text-white">บาสเกตบอล</h3>
+                </a>
+
+                <!-- Cat 3 -->
+                <a href="#" class="glass-card rounded-2xl p-6 flex flex-col items-center justify-center text-center group">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-gray-800 to-gray-900 shadow-inner group-hover:from-green-500 group-hover:to-green-700 flex items-center justify-center mb-5 transition-all duration-500 transform group-hover:scale-110 group-hover:rotate-3 group-hover:shadow-[0_0_20px_rgba(34,197,94,0.5)]">
+                        <i class="fa-solid fa-table-tennis-paddle-ball text-4xl text-white drop-shadow-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-gray-200 group-hover:text-white">เทนนิส</h3>
+                </a>
+
+                <!-- Cat 4 -->
+                <a href="#" class="glass-card rounded-2xl p-6 flex flex-col items-center justify-center text-center group">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-gray-800 to-gray-900 shadow-inner group-hover:from-red-600 group-hover:to-red-800 flex items-center justify-center mb-5 transition-all duration-500 transform group-hover:scale-110 group-hover:rotate-3 group-hover:shadow-[0_0_20px_rgba(220,38,38,0.5)]">
+                        <i class="fa-solid fa-motorcycle text-4xl text-white drop-shadow-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-gray-200 group-hover:text-white">มอเตอร์สปอร์ต</h3>
+                </a>
+
+                <!-- Cat 5 -->
+                <a href="#" class="glass-card rounded-2xl p-6 flex flex-col items-center justify-center text-center group">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-gray-800 to-gray-900 shadow-inner group-hover:from-purple-600 group-hover:to-purple-800 flex items-center justify-center mb-5 transition-all duration-500 transform group-hover:scale-110 group-hover:rotate-3 group-hover:shadow-[0_0_20px_rgba(147,51,234,0.5)]">
+                        <i class="fa-solid fa-gamepad text-4xl text-white drop-shadow-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-gray-200 group-hover:text-white">อีสปอร์ต</h3>
+                </a>
+
+                <!-- Cat 6 -->
+                <a href="#" class="glass-card rounded-2xl p-6 flex flex-col items-center justify-center text-center group">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-gray-800 to-gray-900 shadow-inner group-hover:from-yellow-500 group-hover:to-yellow-600 flex items-center justify-center mb-5 transition-all duration-500 transform group-hover:scale-110 group-hover:rotate-3 group-hover:shadow-[0_0_20px_rgba(234,179,8,0.5)]">
+                        <i class="fa-solid fa-dumbbell text-4xl text-white drop-shadow-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-gray-200 group-hover:text-white">ฟิตเนส & ยิม</h3>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Latest News Section -->
+    <section id="news" class="py-24 bg-sport-darker relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+                <div>
+                    <h2 class="text-3xl md:text-5xl font-bold mb-4 drop-shadow-md">ข่าวสาร <span class="text-transparent bg-clip-text bg-gradient-to-r from-sport-primary to-orange-400">ล่าสุด</span></h2>
+                    <p class="text-gray-400 text-lg">อัปเดตทุกเหตุการณ์สำคัญในวงการกีฬาทั่วโลก</p>
+                </div>
+                <button class="text-sport-primary font-medium hover:text-white transition-colors flex items-center bg-sport-primary/10 px-6 py-3 rounded-full hover:bg-sport-primary hover:shadow-[0_0_15px_rgba(255,90,0,0.4)]">
+                    ดูข่าวทั้งหมด <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+
+            <!-- News Filters -->
+            <div class="flex overflow-x-auto gap-3 pb-6 mb-4 no-scrollbar">
+                <button class="px-6 py-2 rounded-full bg-sport-primary text-white font-medium whitespace-nowrap shadow-[0_0_10px_rgba(255,90,0,0.3)]">ทั้งหมด</button>
+                <button class="px-6 py-2 rounded-full bg-sport-card border border-gray-700 text-gray-300 hover:text-white hover:border-sport-primary transition-colors whitespace-nowrap">ฟุตบอล</button>
+                <button class="px-6 py-2 rounded-full bg-sport-card border border-gray-700 text-gray-300 hover:text-white hover:border-blue-500 transition-colors whitespace-nowrap">บาสเกตบอล</button>
+                <button class="px-6 py-2 rounded-full bg-sport-card border border-gray-700 text-gray-300 hover:text-white hover:border-purple-500 transition-colors whitespace-nowrap">อีสปอร์ต</button>
+                <button class="px-6 py-2 rounded-full bg-sport-card border border-gray-700 text-gray-300 hover:text-white hover:border-red-500 transition-colors whitespace-nowrap">มอเตอร์สปอร์ต</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- News Card 1 -->
+                <article class="glass-card rounded-2xl overflow-hidden group">
+                    <div class="relative h-64 overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-t from-sport-darker to-transparent opacity-80 z-10 group-hover:opacity-60 transition-opacity"></div>
+                        <img src="https://images.unsplash.com/photo-1574629810360-7efbc1939827?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Football match" class="w-full h-full object-cover transform group-hover:scale-110 group-hover:-rotate-1 transition-all duration-700">
+                        <span class="absolute top-4 left-4 bg-gradient-to-r from-sport-primary to-orange-500 text-white text-xs font-bold px-4 py-1.5 rounded-full z-20 shadow-lg border border-white/20">ฟุตบอล</span>
+                    </div>
+                    <div class="p-8 relative z-20 -mt-6 bg-gradient-to-b from-transparent to-sport-darker">
+                        <div class="flex items-center text-sm text-sport-primary mb-3 font-medium">
+                            <i class="fa-regular fa-clock mr-2"></i> 2 ชั่วโมงที่แล้ว
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 line-clamp-2 group-hover:text-sport-primary transition-colors">
+                            วิเคราะห์ก่อนเกม บิ๊กแมตช์พรีเมียร์ลีกสุดสัปดาห์นี้ ใครจะคว้าชัย!
+                        </h3>
+                        <p class="text-gray-400 text-sm line-clamp-3 mb-4">
+                            เจาะลึกความพร้อมของทั้งสองทีม สถิติที่น่าสนใจ และการคาดการณ์ 11 ตัวจริงที่จะลงสนามในเกมชี้ชะตาแชมป์...
+                        </p>
+                        <a href="#" class="inline-flex items-center text-sport-primary font-medium text-sm group-hover:translate-x-2 transition-transform">
+                            อ่านเพิ่มเติม <i class="fa-solid fa-angle-right ml-1"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- News Card 2 -->
+                <article class="glass-card rounded-2xl overflow-hidden group">
+                    <div class="relative h-64 overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-t from-sport-darker to-transparent opacity-80 z-10 group-hover:opacity-60 transition-opacity"></div>
+                        <img src="https://images.unsplash.com/photo-1504450758481-7338eba7524a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Basketball player" class="w-full h-full object-cover transform group-hover:scale-110 group-hover:-rotate-1 transition-all duration-700">
+                        <span class="absolute top-4 left-4 bg-gradient-to-r from-blue-600 to-blue-400 text-white text-xs font-bold px-4 py-1.5 rounded-full z-20 shadow-lg border border-white/20">บาสเกตบอล</span>
+                    </div>
+                    <div class="p-8 relative z-20 -mt-6 bg-gradient-to-b from-transparent to-sport-darker">
+                        <div class="flex items-center text-sm text-blue-400 mb-3 font-medium">
+                            <i class="fa-regular fa-clock mr-2"></i> 5 ชั่วโมงที่แล้ว
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 line-clamp-2 group-hover:text-blue-400 transition-colors">
+                            ทำลายสถิติ! สตาร์ดังโชว์ฟอร์มโหด กดคนเดียว 50 แต้มพาทีมพลิกนรก
+                        </h3>
+                        <p class="text-gray-400 text-sm line-clamp-3 mb-4">
+                            ผลงานระดับมาสเตอร์พีซที่ทำให้แฟนบาสเกตบอลต้องตะลึง กับฟอร์มการเล่นสุดมหัศจรรย์ในควอเตอร์สุดท้าย...
+                        </p>
+                        <a href="#" class="inline-flex items-center text-blue-400 font-medium text-sm group-hover:translate-x-2 transition-transform">
+                            อ่านเพิ่มเติม <i class="fa-solid fa-angle-right ml-1"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- News Card 3 -->
+                <article class="glass-card rounded-2xl overflow-hidden group">
+                    <div class="relative h-64 overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-t from-sport-darker to-transparent opacity-80 z-10 group-hover:opacity-60 transition-opacity"></div>
+                        <img src="https://images.unsplash.com/photo-1542652694-40abf526446e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Esports gaming" class="w-full h-full object-cover transform group-hover:scale-110 group-hover:-rotate-1 transition-all duration-700">
+                        <span class="absolute top-4 left-4 bg-gradient-to-r from-purple-600 to-fuchsia-500 text-white text-xs font-bold px-4 py-1.5 rounded-full z-20 shadow-lg border border-white/20">อีสปอร์ต</span>
+                    </div>
+                    <div class="p-8 relative z-20 -mt-6 bg-gradient-to-b from-transparent to-sport-darker">
+                        <div class="flex items-center text-sm text-purple-400 mb-3 font-medium">
+                            <i class="fa-regular fa-clock mr-2"></i> วันนี้ 10:30 น.
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 line-clamp-2 group-hover:text-purple-400 transition-colors">
+                            เตรียมความพร้อมระดับโลก! ทีมตัวแทนไทยบินสู้ศึกชิงแชมป์นานาชาติ
+                        </h3>
+                        <p class="text-gray-400 text-sm line-clamp-3 mb-4">
+                            สัมภาษณ์พิเศษกับกัปตันทีมและโค้ช ถึงความพร้อมและแผนการเล่นที่จะนำไปใช้รับมือกับยอดทีมจากทั่วโลก...
+                        </p>
+                        <a href="#" class="inline-flex items-center text-purple-400 font-medium text-sm group-hover:translate-x-2 transition-transform">
+                            อ่านเพิ่มเติม <i class="fa-solid fa-angle-right ml-1"></i>
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter / CTA -->
+    <section class="py-20 relative overflow-hidden reveal">
+                    <div class="relative h-64 overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-t from-sport-darker to-transparent opacity-80 z-10 group-hover:opacity-60 transition-opacity"></div>
+                        <img src="https://images.unsplash.com/photo-1504450758481-7338eba7524a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Basketball player" class="w-full h-full object-cover transform group-hover:scale-110 group-hover:-rotate-1 transition-all duration-700">
+                        <span class="absolute top-4 left-4 bg-gradient-to-r from-blue-600 to-blue-400 text-white text-xs font-bold px-4 py-1.5 rounded-full z-20 shadow-lg border border-white/20">บาสเกตบอล</span>
+                    </div>
+                    <div class="p-8 relative z-20 -mt-6 bg-gradient-to-b from-transparent to-sport-darker">
+                        <div class="flex items-center text-sm text-blue-400 mb-3 font-medium">
+                            <i class="fa-regular fa-clock mr-2"></i> 5 ชั่วโมงที่แล้ว
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 line-clamp-2 group-hover:text-sport-primary transition-colors">
+                            ทำลายสถิติ! สตาร์ดังโชว์ฟอร์มโหด กดคนเดียว 50 แต้มพาทีมพลิกนรก
+                        </h3>
+                        <p class="text-gray-400 text-sm line-clamp-3 mb-4">
+                            ผลงานระดับมาสเตอร์พีซที่ทำให้แฟนบาสเกตบอลต้องตะลึง กับฟอร์มการเล่นสุดมหัศจรรย์ในควอเตอร์สุดท้าย...
+                        </p>
+                        <a href="#" class="text-sport-primary font-medium text-sm hover:underline">อ่านเพิ่มเติม</a>
+                    </div>
+                </article>
+
+                <!-- News Card 3 -->
+                <article class="glass-card rounded-2xl overflow-hidden group">
+                    <div class="relative h-64 overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-t from-sport-darker to-transparent opacity-80 z-10 group-hover:opacity-60 transition-opacity"></div>
+                        <img src="https://images.unsplash.com/photo-1542652694-40abf526446e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Esports gaming" class="w-full h-full object-cover transform group-hover:scale-110 group-hover:-rotate-1 transition-all duration-700">
+                        <span class="absolute top-4 left-4 bg-gradient-to-r from-purple-600 to-fuchsia-500 text-white text-xs font-bold px-4 py-1.5 rounded-full z-20 shadow-lg border border-white/20">อีสปอร์ต</span>
+                    </div>
+                    <div class="p-8 relative z-20 -mt-6 bg-gradient-to-b from-transparent to-sport-darker">
+                        <div class="flex items-center text-sm text-purple-400 mb-3 font-medium">
+                            <i class="fa-regular fa-clock mr-2"></i> วันนี้ 10:30 น.
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 line-clamp-2 group-hover:text-sport-primary transition-colors">
+                            เตรียมความพร้อมระดับโลก! ทีมตัวแทนไทยบินสู้ศึกชิงแชมป์นานาชาติ
+                        </h3>
+                        <p class="text-gray-400 text-sm line-clamp-3 mb-4">
+                            สัมภาษณ์พิเศษกับกัปตันทีมและโค้ช ถึงความพร้อมและแผนการเล่นที่จะนำไปใช้รับมือกับยอดทีมจากทั่วโลก...
+                        </p>
+                        <a href="#" class="text-sport-primary font-medium text-sm hover:underline">อ่านเพิ่มเติม</a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter / CTA -->
+    <section class="py-20 relative overflow-hidden">
+        <div class="absolute inset-0 bg-sport-primary"></div>
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20"></div>
+        <div class="max-w-4xl mx-auto px-4 relative z-10 text-center">
+            <h2 class="text-3xl md:text-5xl font-bold text-white mb-6">ไม่พลาดทุกความเคลื่อนไหว!</h2>
+            <p class="text-white/80 text-lg mb-10 max-w-2xl mx-auto">สมัครรับข่าวสารจากเรา เพื่อรับการแจ้งเตือนผลการแข่งขัน ข่าวด่วน และสิทธิพิเศษก่อนใคร</p>
+            <form class="flex flex-col sm:flex-row gap-4 max-w-xl mx-auto">
+                <input type="email" placeholder="กรอกอีเมลของคุณที่นี่..." class="flex-1 px-6 py-4 rounded-full bg-white/10 border border-white/30 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-white focus:bg-white/20 transition-all">
+                <button type="submit" class="bg-white text-sport-primary px-8 py-4 rounded-full font-bold hover:bg-gray-100 transition-colors shadow-xl">
+                    ติดตามข่าวสาร
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-sport-darker border-t border-gray-800 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+                <!-- Brand -->
+                <div>
+                    <div class="flex items-center mb-6">
+                        <i class="fa-solid fa-bolt text-sport-primary text-2xl mr-2"></i>
+                        <span class="text-2xl font-bold tracking-wider text-white">SPORTS<span class="text-sport-primary">HUB</span></span>
+                    </div>
+                    <p class="text-gray-400 mb-6">แพลตฟอร์มศูนย์รวมข่าวสารกีฬา ตารางการแข่งขัน และผลบอลสดที่อัปเดตไวที่สุด</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-sport-card flex items-center justify-center text-gray-400 hover:bg-blue-600 hover:text-white transition-all"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-sport-card flex items-center justify-center text-gray-400 hover:bg-sky-500 hover:text-white transition-all"><i class="fa-brands fa-twitter"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-sport-card flex items-center justify-center text-gray-400 hover:bg-pink-600 hover:text-white transition-all"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-sport-card flex items-center justify-center text-gray-400 hover:bg-red-600 hover:text-white transition-all"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <!-- Links 1 -->
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-lg border-l-4 border-sport-primary pl-3">เมนูลัด</h4>
+                    <ul class="space-y-4">
+                        <li><a href="#" class="text-gray-400 hover:text-sport-primary transition-colors">หน้าแรก</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-sport-primary transition-colors">ตารางการแข่งขัน</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-sport-primary transition-colors">ผลบอลสด</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-sport-primary transition-colors">คลิปไฮไลท์</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-sport-primary transition-colors">บทวิเคราะห์</a></li>
+                    </ul>
+                </div>
+
+                <!-- Links 2 -->
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-lg border-l-4 border-sport-primary pl-3">ประเภทกีฬา</h4>
+                    <ul class="space-y-4">
+                        <li><a href="#" class="text-gray-400 hover:text-sport-primary transition-colors">พรีเมียร์ลีก อังกฤษ</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-sport-primary transition-colors">ไทยลีก</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-sport-primary transition-colors">บาสเกตบอล NBA</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-sport-primary transition-colors">มอเตอร์สปอร์ต</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-sport-primary transition-colors">อีสปอร์ต (E-Sports)</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact -->
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-lg border-l-4 border-sport-primary pl-3">ติดต่อเรา</h4>
+                    <ul class="space-y-4 text-gray-400">
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-location-dot mt-1 mr-3 text-sport-primary"></i>
+                            <span>123 ถนนสปอร์ต คอมเพล็กซ์<br>เขตปทุมวัน กรุงเทพฯ 10330</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa-solid fa-phone mr-3 text-sport-primary"></i>
+                            <span>02-123-4567</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa-solid fa-envelope mr-3 text-sport-primary"></i>
+                            <span>contact@sportshub.com</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-gray-500 text-sm">
+                    &copy; 2026 SportsHub. สงวนลิขสิทธิ์ทั้งหมด.
+                </p>
+                <div class="flex space-x-6 text-sm">
+                    <a href="#" class="text-gray-500 hover:text-white transition-colors">เงื่อนไขการใช้งาน</a>
+                    <a href="#" class="text-gray-500 hover:text-white transition-colors">นโยบายความเป็นส่วนตัว</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button id="backToTop" class="fixed bottom-8 right-8 bg-sport-primary hover:bg-orange-500 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(255,90,0,0.5)] opacity-0 invisible transition-all duration-300 transform translate-y-4 z-50">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- JavaScript for Interactions -->
+    <script>
+        // Mobile Menu Toggle
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        const icon = btn.querySelector('i');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+            
+            // Change icon
+            if (menu.classList.contains('hidden')) {
+                icon.classList.remove('fa-xmark');
+                icon.classList.add('fa-bars');
+            } else {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-xmark');
+            }
+        });
+
+        // Navbar Scroll Effect (Add background opacity when scrolling down)
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 50) {
+                nav.classList.add('shadow-lg');
+                nav.style.background = 'rgba(15, 23, 42, 0.95)';
+            } else {
+                nav.classList.remove('shadow-lg');
+                nav.style.background = 'rgba(15, 23, 42, 0.85)';
+            }
+        });
+
+        // Scroll Reveal Animation (Intersection Observer)
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100;
+                
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        // Trigger once on load
+        reveal();
+
+        // Back to Top Button Logic
+        const backToTopBtn = document.getElementById("backToTop");
+        window.addEventListener("scroll", () => {
+            if (window.scrollY > 500) {
+                backToTopBtn.classList.remove("opacity-0", "invisible", "translate-y-4");
+                backToTopBtn.classList.add("opacity-100", "visible", "translate-y-0");
+            } else {
+                backToTopBtn.classList.remove("opacity-100", "visible", "translate-y-0");
+                backToTopBtn.classList.add("opacity-0", "invisible", "translate-y-4");
+            }
+        });
+
+        backToTopBtn.addEventListener("click", () => {
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        });
+    </script>
+</body>
+</html>
+
+
